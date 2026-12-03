@@ -16,7 +16,7 @@ export const DEFAULT_PREFS: NotificationPrefs = {
 const COLS = 'notif_paused, notif_messages, notif_follows, notif_engagement, notif_new_events, notif_email';
 
 export async function getNotificationPrefs(userId: string): Promise<NotificationPrefs> {
-  const { data } = await supabase.from('profiles').select(COLS).eq('id', userId).single();
+  const { data } = await supabase.rpc('my_private_profile').select(COLS).single();
   const d = (data ?? {}) as any;
   return {
     paused: d.notif_paused ?? false,

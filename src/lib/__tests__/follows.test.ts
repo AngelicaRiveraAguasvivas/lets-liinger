@@ -1,7 +1,7 @@
 import { queryBuilder } from './supabaseTestUtils';
 
 jest.mock('../../supabaseClient', () => ({
-  supabase: { from: jest.fn() },
+  supabase: { from: jest.fn(), rpc: jest.fn() },
 }));
 
 import { supabase } from '../../supabaseClient';
@@ -22,6 +22,7 @@ import {
 } from '../follows';
 
 const mockFrom = supabase.from as jest.Mock;
+const mockRpc = supabase.rpc as jest.Mock;
 
 describe('searchProfiles', () => {
   it('returns an empty array without querying for a blank query', async () => {
@@ -161,30 +162,28 @@ describe('getFollowerNotifications', () => {
 
 describe('getNotificationsSeenAt', () => {
   it('returns the timestamp when present', async () => {
-    mockFrom.mockReturnValueOnce(queryBuilder({ data: { notifications_seen_at: '2026-08-01T00:00:00Z' } }));
+    mockRpc.mockReturnValueOnce(queryBuilder({ data: { notifications_seen_at: '2026-08-01T00:00:00Z' } }));
     expect(await getNotificationsSeenAt('me')).toBe('2026-08-01T00:00:00Z');
   });
 
   it('returns null when there is no row', async () => {
-    mockFrom.mockReturnValueOnce(queryBuilder({ data: null }));
+    mockRpc.mockReturnValueOnce(queryBuilder({ data: null }));
     expect(await getNotificationsSeenAt('me')).toBeNull();
   });
 });
 
 describe('getUnreadFollowerCount', () => {
   it('counts all-time followers when notifications have never been seen', async () => {
-    mockFrom
-      .mockReturnValueOnce(queryBuilder({ data: null })) // getNotificationsSeenAt -> null
-      .mockReturnValueOnce(queryBuilder({ count: 4 }));
+    mockRpc.mockReturnValueOnce(queryBuilder({ data: null })); // getNotificationsSeenAt -> null
+    mockFrom.mockReturnValueOnce(queryBuilder({ count: 4 }));
 
     expect(await getUnreadFollowerCount('me')).toBe(4);
   });
 
   it('only counts followers newer than the last-seen timestamp', async () => {
     const countBuilder = queryBuilder({ count: 2 });
-    mockFrom
-      .mockReturnValueOnce(queryBuilder({ data: { notifications_seen_at: '2026-08-01T00:00:00Z' } }))
-      .mockReturnValueOnce(countBuilder);
+    mockRpc.mockReturnValueOnce(queryBuilder({ data: { notifications_seen_at: '2026-08-01T00:00:00Z' } }));
+    mockFrom.mockReturnValueOnce(countBuilder);
 
     const count = await getUnreadFollowerCount('me');
 
@@ -193,9 +192,8 @@ describe('getUnreadFollowerCount', () => {
   });
 
   it('defaults a null count to 0', async () => {
-    mockFrom
-      .mockReturnValueOnce(queryBuilder({ data: null }))
-      .mockReturnValueOnce(queryBuilder({ count: null }));
+    mockRpc.mockReturnValueOnce(queryBuilder({ data: null }));
+    mockFrom.mockReturnValueOnce(queryBuilder({ count: null }));
 
     expect(await getUnreadFollowerCount('me')).toBe(0);
   });

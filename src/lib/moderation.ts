@@ -91,12 +91,9 @@ export type ModerationReport = {
 
 // Whether the given user is a moderator (gates the review dashboard).
 export async function isModerator(userId: string): Promise<boolean> {
-  const { data } = await supabase
-    .from('profiles')
-    .select('is_moderator')
-    .eq('id', userId)
-    .single();
-  return !!data?.is_moderator;
+  // is_moderator is private, so it's read through the RPC instead of the table.
+  const { data } = await supabase.rpc('is_moderator', { uid: userId });
+  return data === true;
 }
 
 // Reports for the review queue. Requires moderator RLS to return rows.

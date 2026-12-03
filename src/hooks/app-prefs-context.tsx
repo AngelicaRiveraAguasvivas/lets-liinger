@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
+import { setCategoryGrayscale } from '@/lib/categories';
 import { Lang, TKey, localeFor, translate } from '@/lib/i18n';
 
 // Device-level preferences that don't need an account: accent tone, language,
@@ -11,6 +12,7 @@ export type TextScale = 1 | 1.15 | 1.3;
 
 export interface AppPrefs {
   accentHue: number | null; // null = original Y2K colors
+  grayscale: boolean; // overrides accentHue with grays
   language: Lang;
   textScale: TextScale;
   highContrast: boolean;
@@ -21,6 +23,7 @@ export interface AppPrefs {
 
 const DEFAULTS: AppPrefs = {
   accentHue: null,
+  grayscale: false,
   language: 'en',
   textScale: 1,
   highContrast: false,
@@ -69,6 +72,7 @@ export function AppPrefsProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  setCategoryGrayscale(prefs.grayscale);
   const value = useMemo(() => ({ ...prefs, loaded, update }), [prefs, loaded, update]);
   return <AppPrefsContext.Provider value={value}>{children}</AppPrefsContext.Provider>;
 }

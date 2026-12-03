@@ -16,7 +16,7 @@ import { usePlaceSearch } from '@/hooks/use-place-search';
 import { useUserCoords } from '@/hooks/use-user-coords';
 import { useTheme } from '@/hooks/use-theme';
 import { AvatarSource, pickAndCropImage, uploadEventCover } from '@/lib/avatar';
-import { EVENT_CATEGORIES, categoryTKey } from '@/lib/categories';
+import { EVENT_CATEGORIES, categoryColor, categoryTKey } from '@/lib/categories';
 import type { TKey } from '@/lib/i18n';
 import { clubLabel } from '@/lib/clubs';
 import { PlaceResult } from '@/lib/places';
@@ -38,6 +38,7 @@ export interface EventFormInitialValues {
   category?: string | null;
   visibility?: string | null;
   capacity?: number | null;
+  price?: number | null;
 }
 
 export interface EventFormSubmitValues {
@@ -50,11 +51,20 @@ export interface EventFormSubmitValues {
   category: string | null;
   visibility: string;
   capacity: number | null;
+  /** Cost to attend in dollars: 0 = free. */
+  price: number;
   /**
    * Every start time to post, in order. Length 1 for a one-off event; for a
    * repeating event the caller inserts one row per entry (sharing a series_id).
    */
   occurrences: string[];
+}
+
+// "$12.50", "12", "12,50" -> 12.5. Returns null if it isn't a positive price.
+export function parsePrice(raw: string): number | null {
+  const n = Number(raw.trim().replace(/^\$/, '').replace(',', '.'));
+  if (!Number.isFinite(n) || n <= 0 || n >= 100000) return null;
+  return Math.round(n * 100) / 100;
 }
 
 const RECURRENCE_OPTIONS: Recurrence[] = ['none', 'daily', 'weekdays', 'weekly', 'biweekly', 'monthly'];
@@ -116,6 +126,8 @@ export function EventFormModal({ visible, mode, initialValues, onClose, onSubmit
   const [category, setCategory] = useState<string | null>(null);
   const [visibility, setVisibility] = useState<'school' | 'public'>('school');
   const [capacity, setCapacity] = useState('');
+  const [isPaid, setIsPaid] = useState(false);
+  const [price, setPrice] = useState('');
   const [recurrence, setRecurrence] = useState<Recurrence>('none');
   const [recurrenceCount, setRecurrenceCount] = useState('4');
   const [endMode, setEndMode] = useState<EndMode>('count');
@@ -155,6 +167,8 @@ export function EventFormModal({ visible, mode, initialValues, onClose, onSubmit
     setCategory(initialValues?.category ?? null);
     setVisibility((initialValues?.visibility as 'school' | 'public') ?? 'school');
     setCapacity(initialValues?.capacity != null ? String(initialValues.capacity) : '');
+    setIsPaid((initialValues?.price ?? 0) > 0);
+    setPrice((initialValues?.price ?? 0) > 0 ? String(initialValues!.price) : '');
     setRecurrence('none');
     setRecurrenceCount('4');
     setEndMode('count');
@@ -200,6 +214,12 @@ export function EventFormModal({ visible, mode, initialValues, onClose, onSubmit
       return;
     }
 
+    const priceNum = isPaid ? parsePrice(price) : 0;
+    if (priceNum == null) {
+      setFormError(t('errPrice'));
+      return;
+    }
+
     const capNum = capacity.trim() ? parseInt(capacity, 10) : NaN;
     const firstIso = toEventTimeIso(date, time);
 
@@ -214,6 +234,7 @@ export function EventFormModal({ visible, mode, initialValues, onClose, onSubmit
       category,
       visibility,
       capacity: Number.isFinite(capNum) && capNum > 0 ? capNum : null,
+      price: priceNum,
       occurrences: mode === 'create'
         ? buildOccurrences(firstIso, recurrence, {
             mode: endMode,
@@ -309,10 +330,10 @@ export function EventFormModal({ visible, mode, initialValues, onClose, onSubmit
                   accessibilityState={{ checked: selected }}
                   style={[
                     styles.catChip,
-                    { borderColor: theme.border, backgroundColor: selected ? c.color : theme.backgroundElement },
+                    { borderColor: theme.border, backgroundColor: selected ? categoryColor(c.key) : theme.backgroundElement },
                   ]}
                 >
-                  <View style={[styles.catDot, { backgroundColor: c.color, borderColor: theme.border }]} />
+                  <View style={[styles.catDot, { backgroundColor: categoryColor(c.key), borderColor: theme.border }]} />
                   <ThemedText style={[styles.catChipText, selected && { color: '#000' }]}>{label}</ThemedText>
                 </TouchableOpacity>
               );
@@ -361,6 +382,30 @@ export function EventFormModal({ visible, mode, initialValues, onClose, onSubmit
               <ThemedText style={[styles.visText, visibility === 'public' && { color: '#000' }]}>{t('everyone')}</ThemedText>
             </TouchableOpacity>
           </View>
+
+          <ThemedText style={styles.label} themeColor="accentCyan">{t('costToAttend')}</ThemedText>
+          <View style={styles.visRow} accessibilityRole="radiogroup">
+            {([false, true] as const).map((paid) => (
+              <TouchableOpacity
+                key={String(paid)}
+                style={[styles.visChip, { borderColor: theme.border, backgroundColor: isPaid === paid ? (paid ? theme.accentYellow : theme.accentGreen) : theme.backgroundElement }]}
+                onPress={() => setIsPaid(paid)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: isPaid === paid }}
+              >
+                <ThemedText style={[styles.visText, isPaid === paid && { color: '#000' }]}>{paid ? t('costsMoney') : t('free')}</ThemedText>
+              </TouchableOpacity>
+            ))}
+          </View>
+          {isPaid ? (
+            <TextField
+              label={t('priceLabel')}
+              keyboardType="decimal-pad"
+              value={price}
+              onChangeText={setPrice}
+              placeholder="5.00"
+            />
+          ) : null}
 
           <TextField
             label={t('maxSpots')}

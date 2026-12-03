@@ -2,6 +2,7 @@ import { Image, ImageSourcePropType, StyleProp, StyleSheet, TouchableOpacity, Vi
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useAppPrefs } from '@/hooks/app-prefs-context';
 import { useTheme } from '@/hooks/use-theme';
 
 interface IconButtonProps {
@@ -20,6 +21,7 @@ interface IconButtonProps {
 // glyph or a custom image icon (pass exactly one of `emoji` / `icon`).
 export function IconButton({ emoji, icon, menu, onPress, size = 18, style, accessibilityLabel }: IconButtonProps) {
   const theme = useTheme();
+  const { grayscale } = useAppPrefs();
   return (
     <TouchableOpacity
       style={[styles.btn, { borderColor: theme.border }, style]}
@@ -35,7 +37,13 @@ export function IconButton({ emoji, icon, menu, onPress, size = 18, style, acces
           ))}
         </View>
       ) : icon ? (
-        <Image source={icon} style={{ width: size, height: size }} resizeMode="contain" accessibilityIgnoresInvertColors />
+        <Image
+          source={icon}
+          // In grayscale mode the colorful drawings become a plain silhouette.
+          style={{ width: size, height: size, tintColor: grayscale ? theme.text : undefined }}
+          resizeMode="contain"
+          accessibilityIgnoresInvertColors
+        />
       ) : (
         <ThemedText style={{ fontSize: size }}>{emoji}</ThemedText>
       )}

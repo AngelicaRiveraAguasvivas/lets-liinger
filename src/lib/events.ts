@@ -100,3 +100,8 @@ export async function shareEvent(eventId: string, title: string): Promise<'share
   await Share.share({ message: `${message}\n${url}`, url, title });
   return 'shared';
 }
+
+// 5 -> "$5", 12.5 -> "$12.50".
+export function formatPrice(price: number): string {
+  return '$' + (Number.isInteger(price) ? String(price) : price.toFixed(2));
+}
