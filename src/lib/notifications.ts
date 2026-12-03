@@ -10,7 +10,7 @@ import { getNotificationPrefs } from './settings';
 // Opening the relevant tab stamps the marker to "now", clearing the dot.
 
 async function getSeen(userId: string, column: 'messages_seen_at' | 'events_seen_at'): Promise<string | null> {
-  const { data } = await supabase.from('profiles').select(column).eq('id', userId).single();
+  const { data } = await supabase.rpc('my_private_profile').select(column).single();
   return (data as any)?.[column] ?? null;
 }
 

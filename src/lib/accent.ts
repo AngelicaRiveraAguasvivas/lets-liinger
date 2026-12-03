@@ -16,6 +16,15 @@ export const DEFAULT_ACCENTS: AccentSet = {
   accentGreen: '#39FF14',
 };
 
+// Black-and-white look. The grays differ in lightness so states like RSVP vs
+// RSVP'd stay easy to tell apart, and all are light enough for black text.
+export const GRAYSCALE_ACCENTS: AccentSet = {
+  accentPink: '#A8A8A8',
+  accentCyan: '#D6D6D6',
+  accentYellow: '#C2C2C2',
+  accentGreen: '#EBEBEB',
+};
+
 export function hslToHex(h: number, s: number, l: number): string {
   const hue = ((h % 360) + 360) % 360;
   const sat = s / 100;

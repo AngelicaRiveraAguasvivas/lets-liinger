@@ -78,7 +78,7 @@ export async function getFollowerNotifications(userId: string): Promise<FollowNo
 }
 
 export async function getNotificationsSeenAt(userId: string): Promise<string | null> {
-  const { data } = await supabase.from('profiles').select('notifications_seen_at').eq('id', userId).single();
+  const { data } = await supabase.rpc('my_private_profile').select('notifications_seen_at').single();
   return (data as any)?.notifications_seen_at ?? null;
 }
 

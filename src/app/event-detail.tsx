@@ -15,9 +15,10 @@ import { EventFormInitialValues, EventFormModal, EventFormSubmitValues } from '@
 import { ThemedText } from '@/components/themed-text';
 import { IconButton } from '@/components/ui/icon-button';
 import { categoryColor, categoryLabel } from '@/lib/categories';
-import { addToCalendar, saveEvent, shareEvent, unsaveEvent } from '../lib/events';
+import { addToCalendar, formatPrice, saveEvent, shareEvent, unsaveEvent } from '../lib/events';
 import { ShadowSurface } from '@/components/ui/shadow-surface';
 import { Spacing } from '@/constants/theme';
+import { useT } from '@/hooks/app-prefs-context';
 import { useTheme } from '@/hooks/use-theme';
 import { getFollowingIds, PublicProfile, searchProfiles } from '../lib/follows';
 import { checkClean } from '../lib/profanity';
@@ -61,6 +62,7 @@ interface EventDetail {
   visibility: string | null;
   school: string | null;
   capacity: number | null;
+  price: number | null;
 }
 
 // Guest-mode sample events (ids starting with "demo-") get a local-only page.
@@ -71,6 +73,7 @@ export default function EventDetailScreen() {
 
 function RealEventDetail() {
   const colors = useTheme();
+  const { t } = useT();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
 
@@ -119,7 +122,7 @@ function RealEventDetail() {
     const [eventRes, likesRes, rsvpsRes, commentsRes, profRes] = await Promise.all([
       supabase
         .from('events')
-        .select('id, title, description, location, event_time, host, created_at, created_by, latitude, longitude, cover_url, category, visibility, school, capacity, creator:profiles!events_created_by_fkey(username, display_name, avatar_url)')
+        .select('id, title, description, location, event_time, host, created_at, created_by, latitude, longitude, cover_url, category, visibility, school, capacity, price, creator:profiles!events_created_by_fkey(username, display_name, avatar_url)')
         .eq('id', id)
         .single(),
       supabase.from('event_likes').select('user_id').eq('event_id', id),
@@ -176,6 +179,7 @@ function RealEventDetail() {
         visibility: e.visibility ?? null,
         school: e.school ?? null,
         capacity: e.capacity ?? null,
+        price: e.price != null ? Number(e.price) : null,
       });
     }
 
@@ -372,6 +376,7 @@ function RealEventDetail() {
         category: event.category,
         visibility: event.visibility,
         capacity: event.capacity,
+        price: event.price,
       }
     : undefined;
 
@@ -390,6 +395,7 @@ function RealEventDetail() {
         category: values.category,
         visibility: values.visibility,
         capacity: values.capacity,
+        price: values.price,
       })
       .eq('id', id);
 
@@ -597,6 +603,13 @@ function RealEventDetail() {
           <View style={styles.detailItem}>
             <ThemedText style={styles.detailText}>{formatEventTime(event.event_time)}</ThemedText>
           </View>
+          {event.price != null ? (
+            <View style={styles.detailItem}>
+              <ThemedText style={styles.detailText}>
+                {event.price > 0 ? formatPrice(event.price) : t('freeToAttend')}
+              </ThemedText>
+            </View>
+          ) : null}
           <View style={styles.detailItem}>
             <ThemedText style={styles.detailText}>
               {attendance.capacity != null

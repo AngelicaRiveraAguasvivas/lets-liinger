@@ -21,7 +21,16 @@ export const EVENT_CATEGORIES: EventCategory[] = [
 
 const BY_KEY = new Map(EVENT_CATEGORIES.map((c) => [c.key, c]));
 
+// Grayscale mode turns category colors gray too. AppPrefsProvider sets this
+// before its children render, and every screen that shows category colors
+// re-renders on a prefs change through useTheme(), so it stays in sync.
+let grayscale = false;
+export function setCategoryGrayscale(on: boolean) {
+  grayscale = on;
+}
+
 export function categoryColor(key: string | null | undefined): string {
+  if (grayscale) return '#CFCFCF';
   return (key && BY_KEY.get(key)?.color) || '#9CA3AF';
 }
 

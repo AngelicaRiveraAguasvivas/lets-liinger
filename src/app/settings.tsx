@@ -193,16 +193,16 @@ export default function SettingsScreen() {
           <ThemedText style={styles.rowSub} themeColor="textSecondary">{t('accentHint')}</ThemedText>
           <HueSlider
             value={prefs.accentHue}
-            onChange={(hue) => prefs.update({ accentHue: hue })}
+            onChange={(hue) => prefs.update({ accentHue: hue, grayscale: false })}
             accessibilityLabel={t('accentTone')}
           />
           <View style={styles.presetRow}>
             {PRESET_HUES.map((p) => {
-              const on = prefs.accentHue === p.hue;
+              const on = !prefs.grayscale && prefs.accentHue === p.hue;
               return (
                 <TouchableOpacity
                   key={p.hue}
-                  onPress={() => prefs.update({ accentHue: p.hue })}
+                  onPress={() => prefs.update({ accentHue: p.hue, grayscale: false })}
                   accessibilityRole="radio"
                   accessibilityLabel={p.name}
                   accessibilityState={{ checked: on }}
@@ -211,14 +211,22 @@ export default function SettingsScreen() {
               );
             })}
           </View>
-          <TouchableOpacity
-            onPress={() => prefs.update({ accentHue: null })}
-            style={[styles.pill, { borderColor: colors.border, backgroundColor: prefs.accentHue == null ? colors.accentPink : 'transparent' }]}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: prefs.accentHue == null }}
-          >
-            <ThemedText style={[styles.pillText, prefs.accentHue == null && { color: '#000' }]}>{t('useDefault')}</ThemedText>
-          </TouchableOpacity>
+          <View style={styles.pillRow}>
+            {([
+              { key: 'default', label: t('useDefault'), on: !prefs.grayscale && prefs.accentHue == null, patch: { accentHue: null, grayscale: false } },
+              { key: 'gray', label: t('grayscale'), on: prefs.grayscale, patch: { grayscale: true } },
+            ] as const).map((o) => (
+              <TouchableOpacity
+                key={o.key}
+                onPress={() => prefs.update(o.patch)}
+                style={[styles.pill, { borderColor: colors.border, backgroundColor: o.on ? colors.accentPink : 'transparent' }]}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: o.on }}
+              >
+                <ThemedText style={[styles.pillText, o.on && { color: '#000' }]}>{o.label}</ThemedText>
+              </TouchableOpacity>
+            ))}
+          </View>
         </ShadowSurface>
 
         {/* Language */}
@@ -597,6 +605,7 @@ const styles = StyleSheet.create({
   swatchRow: { flexDirection: 'row', gap: 4 },
   swatch: { width: 18, height: 18, borderRadius: 9, borderWidth: 2 },
   presetRow: { flexDirection: 'row', gap: Spacing.two, marginTop: Spacing.one, marginBottom: Spacing.three, flexWrap: 'wrap' },
+  pillRow: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' },
   presetDot: { width: 34, height: 34, borderRadius: 17, borderWidth: 2 },
   presetOn: { borderWidth: 4 },
   presetWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, marginTop: Spacing.three },

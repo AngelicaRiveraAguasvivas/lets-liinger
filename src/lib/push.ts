@@ -86,7 +86,7 @@ export async function disablePush(userId: string): Promise<{ error?: string }> {
 
 // Current stored preference for the user (used to render the toggle state).
 export async function getPushEnabled(userId: string): Promise<boolean> {
-  const { data } = await supabase.from('profiles').select('push_enabled').eq('id', userId).single();
+  const { data } = await supabase.rpc('my_private_profile').select('push_enabled').single();
   return !!(data as any)?.push_enabled;
 }
 
@@ -100,7 +100,7 @@ export async function refreshPushToken(userId: string): Promise<void> {
   const { status } = await Notifications.getPermissionsAsync();
   if (status !== 'granted') return;
 
-  const { data } = await supabase.from('profiles').select('push_enabled').eq('id', userId).single();
+  const { data } = await supabase.rpc('my_private_profile').select('push_enabled').single();
   if (!(data as any)?.push_enabled) return;
 
   const projectId = getProjectId();

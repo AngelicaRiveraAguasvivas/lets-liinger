@@ -514,6 +514,7 @@ export default function HomeScreen() {
       category: values.category,
       visibility: values.visibility,
       capacity: values.capacity,
+      price: values.price,
       school,
     };
 
@@ -914,9 +915,9 @@ export default function HomeScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={label}
                 accessibilityState={{ selected: on }}
-                style={[styles.catFilterChip, { borderColor: colors.border, backgroundColor: on ? c.color : 'transparent' }]}
+                style={[styles.catFilterChip, { borderColor: colors.border, backgroundColor: on ? categoryColor(c.key) : 'transparent' }]}
               >
-                <View style={[styles.catFilterDot, { backgroundColor: c.color, borderColor: colors.border }]} />
+                <View style={[styles.catFilterDot, { backgroundColor: categoryColor(c.key), borderColor: colors.border }]} />
                 <ThemedText style={[styles.catFilterText, on && { color: '#000' }]}>{label}</ThemedText>
               </TouchableOpacity>
             );
