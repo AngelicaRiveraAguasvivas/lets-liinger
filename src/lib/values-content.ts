@@ -1,16 +1,18 @@
 // Content for the Values page (src/app/values.tsx).
 //
 // This is Angelica Rivera's WRIT 2 Public Intellectual Project, "Design
-// Principles" (UC Santa Cruz, Fall 2026), based on her research on how
-// surveillance capitalism shapes mobile app features.
+// Principles" (UC Santa Cruz, Fall 2026), based on her MWA research paper
+// "Surveillance Capitalism and Mobile App Features."
 //
-// Keep the claims, numbers and sources exactly as written. If you change
-// wording, check it against the research first.
+// Every claim, number and source here comes from the MWA or the project
+// brief. Keep them exactly as written. If you change wording, check it
+// against the MWA first.
 
 import type { ImageSourcePropType } from 'react-native';
 
 // A piece of text. Plain strings are normal text; { text, url } is a
-// tappable citation link that opens the source.
+// tappable citation link that opens the source. Citations without a
+// confirmed link are written as plain text.
 export type Segment = string | { text: string; url: string };
 
 export type Principle = {
@@ -21,12 +23,17 @@ export type Principle = {
   // The problem, shown as the paragraph under the principle.
   body: string;
   evidence: Segment[];
-  icon: ImageSourcePropType;
+  // Hand-drawn illustration. Leave out to show no picture (draw one later).
+  icon?: ImageSourcePropType;
   // Same drawing with its outer black outline turned white, for dark mode.
-  iconDark: ImageSourcePropType;
+  iconDark?: ImageSourcePropType;
   // Read out by screen readers in place of the illustration.
-  iconLabel: string;
+  iconLabel?: string;
 };
+
+export type Term = { term: string; definition: string };
+
+export type Point = { title: string; text: Segment[] };
 
 export const SOURCES = {
   schull2005: 'https://doi.org/10.1177/0002716204270435',
@@ -38,15 +45,87 @@ export const SOURCES = {
     'https://www.hachettebookgroup.com/titles/shoshana-zuboff/the-age-of-surveillance-capitalism/9781610395694/',
   ftc2024: 'https://www.ftc.gov/system/files/ftc_gov/pdf/Social-Media-6b-Report-9-11-2024.pdf',
   kollnig2022: 'https://doi.org/10.1145/3531146.3533116',
+  faverio2023: 'https://www.pewresearch.org/internet/2023/10/18/how-americans-view-data-privacy/',
+  apple: 'https://developer.apple.com/app-store/user-privacy-and-data-use/',
+  fogg2003: 'https://doi.org/10.1016/B978-1-55860-643-2.X5000-8',
 };
 
+// ---- Top of the page -------------------------------------------------------
+
 export const TITLE = 'Design principles';
+
+// One-line summary under the title, like the genre examples.
+export const SUMMARY = 'Everyday app features are built to capture your attention and your data. Here is how, and what apps should do instead.';
 
 export const INTRO: Segment[] = [
   'Apps may seem free, but they make money from your attention and data, a system Shoshana ',
   { text: 'Zuboff (2019)', url: SOURCES.zuboff2019 },
   ' calls surveillance capitalism. Design is never neutral: every feature is a choice. Here is how apps take advantage of users, and the principles they should follow instead.',
 ];
+
+// ---- Why this matters --------------------------------------------------------
+
+export const WHY_TITLE = 'Why this matters';
+
+export const WHY: Segment[][] = [
+  [
+    'Young adults average more than four hours a day on their phones (',
+    { text: 'Holte et al., 2023', url: SOURCES.holte2023 },
+    '), and every one of those minutes creates data about what you view, tap, and ignore.',
+  ],
+  [
+    'In 2024, the ',
+    { text: 'Federal Trade Commission', url: SOURCES.ftc2024 },
+    ' reported that big social media and streaming companies run a large amount of commercial surveillance on their users, because the tech industry makes money from personal data through targeted ads.',
+  ],
+  [
+    'And people have noticed. In a survey of 5,101 U.S. adults, 77% had little or no trust that social media leaders would take responsibility for misusing their data (',
+    { text: 'Faverio, 2023', url: SOURCES.faverio2023 },
+    '). So it is worth asking: who are these features really built for?',
+  ],
+];
+
+// ---- Key terms ---------------------------------------------------------------
+
+export const TERMS_TITLE = 'Key terms';
+
+export const TERMS: Term[] = [
+  {
+    term: 'Surveillance capitalism',
+    definition: 'Making money from people’s personal data and behavior. Your everyday actions become data that companies use to predict and shape what you do.',
+  },
+  {
+    term: 'Engagement',
+    definition: 'How much time and attention you give an app.',
+  },
+  {
+    term: 'Dark patterns',
+    definition: 'Design tricks that push you into choices you didn’t mean to make.',
+  },
+  {
+    term: 'Variable reward',
+    definition: 'Not knowing what you’ll get next, like a slot machine. It keeps you pulling, scrolling, and refreshing.',
+  },
+];
+
+// ---- Who the features are built for -----------------------------------------
+
+export const BUILT_FOR_TITLE = 'You are not the customer';
+
+export const BUILT_FOR: Segment[][] = [
+  [
+    { text: 'Zuboff (2019)', url: SOURCES.zuboff2019 },
+    ' argues surveillance capitalism is so new that, like the Taíno who did not recognize the danger of the Spanish conquerors, users struggle to recognize a threat they have never faced before.',
+  ],
+  [
+    { text: 'Williams (2018)', url: SOURCES.williams2018 },
+    ', a former Google strategist, shows how measuring users’ behavior turned design toward “maximizing the amount of time you spend with their product,” creating an attention economy where “the user is the product.”',
+  ],
+];
+
+// ---- The principles ----------------------------------------------------------
+
+export const PRINCIPLES_TITLE = 'The principles';
 
 export const PRINCIPLES: Principle[] = [
   {
@@ -55,11 +134,11 @@ export const PRINCIPLES: Principle[] = [
     principle: 'Apps should give feeds an end.',
     body: 'Feeds load forever, so there is never a natural place to stop.',
     evidence: [
-      'Gambling machines are designed to maximize “time on device” (',
+      'These tricks did not start with phones. Gambling machines are designed to increase “time on device” (',
       { text: 'Schüll, 2005', url: SOURCES.schull2005 },
       '). ',
       { text: 'Williams (2018)', url: SOURCES.williams2018 },
-      ' argues tech design shares this goal of maximizing the time we spend on it.',
+      ' compares infinite scroll and pull-to-refresh to a slot machine’s variable reward, which is how features like these get you hooked.',
     ],
     icon: require('@/assets/images/icons/values-scroll.png'),
     iconDark: require('@/assets/images/icons/values-scroll-dark.png'),
@@ -72,9 +151,7 @@ export const PRINCIPLES: Principle[] = [
     body: 'Red badges and constant alerts pull you back into the app.',
     evidence: [
       { text: 'Williams (2018)', url: SOURCES.williams2018 },
-      ' explains how notifications are designed to grab our attention. Switching a phone to grayscale reduced phone use in one study (',
-      { text: 'Holte et al., 2023', url: SOURCES.holte2023 },
-      ').',
+      ' explains how notifications are designed to grab our attention. A group of attorneys general sued Meta, claiming features like infinite scroll and constant alerts on Instagram and Facebook were designed to hook young users (Michigan Department of Attorney General, 2023).',
     ],
     icon: require('@/assets/images/icons/values-bell.png'),
     iconDark: require('@/assets/images/icons/values-bell-dark.png'),
@@ -87,7 +164,7 @@ export const PRINCIPLES: Principle[] = [
     body: 'Dark patterns are design tricks, like hidden buttons or guilt-trip choices, that push you into doing what the app wants.',
     evidence: [
       { text: 'Gray et al. (2018)', url: SOURCES.gray2018 },
-      ' define and sort these tricks into types, and 95% of popular apps studied used at least one (',
+      ' define dark patterns as tricks that push users against their own interests, using designers’ knowledge of human psychology. A study of 240 popular mobile apps found 95% had at least one dark pattern, yet most users did not notice them (',
       { text: 'Di Geronimo et al., 2020', url: SOURCES.diGeronimo2020 },
       ').',
     ],
@@ -97,6 +174,18 @@ export const PRINCIPLES: Principle[] = [
   },
   {
     number: 4,
+    title: 'Color',
+    principle: 'Color should help you, not hook you.',
+    body: 'Bright colors and red badges are chosen to catch your eye and keep you tapping.',
+    evidence: [
+      { text: 'Gray et al. (2018)', url: SOURCES.gray2018 },
+      ' include visual manipulation through layout and color as a kind of dark pattern. When people switched their phones to grayscale, their screen time went down by 22 minutes a day (',
+      { text: 'Holte et al., 2023', url: SOURCES.holte2023 },
+      ').',
+    ],
+  },
+  {
+    number: 5,
     title: 'Data tracking',
     principle: 'Apps should only collect what they need.',
     body: 'Your data is the business model: free apps make money by tracking what you do.',
@@ -104,22 +193,22 @@ export const PRINCIPLES: Principle[] = [
       { text: 'Zuboff (2019)', url: SOURCES.zuboff2019 },
       ' calls this surveillance capitalism. The ',
       { text: 'FTC (2024)', url: SOURCES.ftc2024 },
-      ' found big social media companies engaged in “vast surveillance,” and ',
-      { text: 'Kollnig et al. (2022)', url: SOURCES.kollnig2022 },
-      ' found apps kept tracking users after Apple’s privacy changes.',
+      ' found big social media companies engaged in “vast surveillance.” In 2019, the FTC fined Facebook $5 billion for misleading users about their privacy controls, like using phone numbers collected for security to target ads (FTC, 2019).',
     ],
     icon: require('@/assets/images/icons/values-tracking.png'),
     iconDark: require('@/assets/images/icons/values-tracking-dark.png'),
     iconLabel: 'Illustration of a coin with a dollar sign',
   },
   {
-    number: 5,
+    number: 6,
     title: 'Engagement metrics',
     principle: 'Design should measure well-being, not time spent.',
     body: 'Apps measure success by how long you stay, not by how you feel.',
     evidence: [
       { text: 'Williams (2018)', url: SOURCES.williams2018 },
-      ' argues that tech’s goal of capturing our attention works against our own goals.',
+      ' argues that tech’s goal of capturing our attention works against our own goals. It does not have to be this way: ',
+      { text: 'Fogg (2003)', url: SOURCES.fogg2003 },
+      ' shows persuasive technology can be used ethically, to help people build better everyday habits.',
     ],
     icon: require('@/assets/images/icons/values-engagement.png'),
     iconDark: require('@/assets/images/icons/values-engagement-dark.png'),
@@ -127,13 +216,48 @@ export const PRINCIPLES: Principle[] = [
   },
 ];
 
+// ---- Pushing back (the "to what extent") ------------------------------------
+
+export const PUSHBACK_TITLE = 'Pushing back works, but has limits';
+
+export const PUSHBACK_INTRO = 'Privacy features, lawsuits, and your own choices can weaken this influence. But companies often find ways around them.';
+
+export const PUSHBACK: Point[] = [
+  {
+    title: 'Privacy features',
+    text: [
+      { text: 'Apple', url: SOURCES.apple },
+      ' now requires apps to ask permission before tracking you. But ',
+      { text: 'Kollnig et al. (2022)', url: SOURCES.kollnig2022 },
+      ' found the number of tracking libraries in apps stayed about the same. Developers worked their way around the new rules.',
+    ],
+  },
+  {
+    title: 'Laws and lawsuits',
+    text: [
+      'Regulators have fined Facebook $5 billion (FTC, 2019), and attorneys general have taken Meta to court (Michigan Department of Attorney General, 2023). Still, even FTC Commissioner Ferguson (2024) admitted there is an online privacy crisis, while disagreeing that targeted advertising harms adults.',
+    ],
+  },
+  {
+    title: 'Your choices',
+    text: [
+      'Small settings make a real difference. Grayscale alone cut screen time by 22 minutes a day in one study (',
+      { text: 'Holte et al., 2023', url: SOURCES.holte2023 },
+      ').',
+    ],
+  },
+];
+
+// ---- Call to action ------------------------------------------------------------
+
 export const ACTIONS_TITLE = 'What you can do';
 
 export const ACTIONS: string[] = [
   'Set app time limits',
   'Try grayscale mode',
   'Turn off non-essential notifications',
-  'Review your app permissions',
+  'Review your app permissions, and tap “Ask App Not to Track”',
+  'Choose apps that respect your time',
 ];
 
 export const CLOSING =
