@@ -11,10 +11,21 @@ import { useTheme } from '@/hooks/use-theme';
 import {
   ACTIONS,
   ACTIONS_TITLE,
+  BUILT_FOR,
+  BUILT_FOR_TITLE,
   CLOSING,
   INTRO,
   PRINCIPLES,
+  PRINCIPLES_TITLE,
+  PUSHBACK,
+  PUSHBACK_INTRO,
+  PUSHBACK_TITLE,
+  SUMMARY,
+  TERMS,
+  TERMS_TITLE,
   TITLE,
+  WHY,
+  WHY_TITLE,
   type Principle,
   type Segment,
 } from '@/lib/values-content';
@@ -63,8 +74,9 @@ function PrincipleBlock({ p, width }: { p: Principle; width: number }) {
   const dark = useColorScheme() === 'dark';
   return (
     <View style={[styles.block, { width }]}>
+      {p.icon && (
       <Image
-        source={dark ? p.iconDark : p.icon}
+        source={(dark ? p.iconDark : p.icon) ?? p.icon}
         // Same rule as the header icons: grayscale turns drawings into a plain silhouette.
         style={[styles.icon, grayscale && { tintColor: colors.text }]}
         resizeMode="contain"
@@ -72,6 +84,9 @@ function PrincipleBlock({ p, width }: { p: Principle; width: number }) {
         accessibilityRole="image"
         accessibilityLabel={p.iconLabel}
       />
+      )}
+      {/* No drawing yet: keep the space so titles line up across columns. */}
+      {!p.icon && <View style={styles.icon} />}
       <ThemedText style={styles.blockTitle} accessibilityRole="header">
         <ThemedText style={[styles.blockTitle, { color: colors.accentPink }]}>{p.number} </ThemedText>
         {p.title}
@@ -87,6 +102,19 @@ function PrincipleBlock({ p, width }: { p: Principle; width: number }) {
   );
 }
 
+// A titled section with a thin divider above it.
+function Section({ title, rule, children }: { title: string; rule: any; children: React.ReactNode }) {
+  return (
+    <View style={styles.section}>
+      <View style={rule} />
+      <ThemedText style={styles.sectionTitle} accessibilityRole="header">
+        {title}
+      </ThemedText>
+      {children}
+    </View>
+  );
+}
+
 export default function ValuesScreen() {
   const colors = useTheme();
   const router = useRouter();
@@ -96,6 +124,8 @@ export default function ValuesScreen() {
   const contentWidth = Math.min(windowWidth, MAX_WIDTH) - Spacing.four * 2;
   const twoColumns = contentWidth >= 680;
   const blockWidth = twoColumns ? (contentWidth - COLUMN_GAP) / 2 : contentWidth;
+  const link = [styles.link, { color: colors.text }];
+  const rule = [styles.rule, { backgroundColor: colors.border }];
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]} edges={['top', 'left', 'right']}>
@@ -113,16 +143,60 @@ export default function ValuesScreen() {
           <ThemedText style={styles.title} accessibilityRole="header">
             {TITLE}
           </ThemedText>
-          <RichText segments={INTRO} style={styles.intro} linkStyle={[styles.link, { color: colors.text }]} />
+          <ThemedText style={styles.summary}>{SUMMARY}</ThemedText>
+          <RichText segments={INTRO} style={styles.intro} linkStyle={link} />
 
+          {/* Why this matters */}
+          <Section title={WHY_TITLE} rule={rule}>
+            {WHY.map((para, i) => (
+              <RichText key={i} segments={para} style={styles.paragraph} linkStyle={link} />
+            ))}
+          </Section>
+
+          {/* Key terms, side by side on wide screens */}
+          <Section title={TERMS_TITLE} rule={rule}>
+            <View style={[styles.grid, { columnGap: COLUMN_GAP }]}>
+              {TERMS.map((t) => (
+                <View key={t.term} style={[styles.term, { width: blockWidth }]}>
+                  <ThemedText style={[styles.termName, { color: colors.accentPink }]}>{t.term}</ThemedText>
+                  <ThemedText style={styles.body}>{t.definition}</ThemedText>
+                </View>
+              ))}
+            </View>
+          </Section>
+
+          {/* Who the features are built for */}
+          <Section title={BUILT_FOR_TITLE} rule={rule}>
+            {BUILT_FOR.map((para, i) => (
+              <RichText key={i} segments={para} style={styles.paragraph} linkStyle={link} />
+            ))}
+          </Section>
+
+          {/* The principles */}
+          <View style={rule} />
+          <ThemedText style={styles.sectionTitle} accessibilityRole="header">
+            {PRINCIPLES_TITLE}
+          </ThemedText>
           <View style={[styles.grid, { columnGap: COLUMN_GAP }]}>
             {PRINCIPLES.map((p) => (
               <PrincipleBlock key={p.number} p={p} width={blockWidth} />
             ))}
           </View>
 
-          <View style={[styles.rule, { backgroundColor: colors.border }]} />
+          {/* Pushing back: privacy features, lawsuits, user choices */}
+          <Section title={PUSHBACK_TITLE} rule={rule}>
+            <ThemedText style={styles.paragraph}>{PUSHBACK_INTRO}</ThemedText>
+            <View style={[styles.grid, { columnGap: COLUMN_GAP }]}>
+              {PUSHBACK.map((pt) => (
+                <View key={pt.title} style={[styles.term, { width: blockWidth }]}>
+                  <ThemedText style={styles.pointTitle}>{pt.title}</ThemedText>
+                  <RichText segments={pt.text} style={styles.body} linkStyle={link} />
+                </View>
+              ))}
+            </View>
+          </Section>
 
+          <View style={rule} />
           <ThemedText style={styles.sectionTitle} accessibilityRole="header">
             {ACTIONS_TITLE}
           </ThemedText>
@@ -146,7 +220,13 @@ const styles = StyleSheet.create({
   page: {},
   back: { fontSize: 16, fontWeight: '700', marginBottom: Spacing.four },
   title: { fontSize: 40, lineHeight: 46, fontWeight: '900', letterSpacing: -1, marginBottom: Spacing.three },
-  intro: { fontSize: 19, lineHeight: 28, fontWeight: '500', marginBottom: 48 },
+  summary: { fontSize: 22, lineHeight: 30, fontWeight: '700', marginBottom: Spacing.three },
+  intro: { fontSize: 18, lineHeight: 27, fontWeight: '500', marginBottom: Spacing.five },
+  section: { marginBottom: Spacing.three },
+  paragraph: { fontSize: 17, lineHeight: 26, fontWeight: '500', marginBottom: Spacing.three },
+  term: { marginBottom: Spacing.four },
+  termName: { fontSize: 18, lineHeight: 24, fontWeight: '900', marginBottom: Spacing.one },
+  pointTitle: { fontSize: 18, lineHeight: 24, fontWeight: '900', marginBottom: Spacing.one },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   block: { marginBottom: 48 },
   icon: { width: ICON_SIZE, height: ICON_SIZE, marginBottom: Spacing.three },
