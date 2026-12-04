@@ -1,13 +1,12 @@
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useMemo } from 'react';
-import { Image, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
-import { ShadowSurface } from '@/components/ui/shadow-surface';
 import { Spacing } from '@/constants/theme';
 import { useAppPrefs } from '@/hooks/app-prefs-context';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import {
   ACTIONS,
@@ -20,8 +19,14 @@ import {
   type Segment,
 } from '@/lib/values-content';
 
-// Values → Design Principles. A static, finite page: no analytics, no data
-// loading, and the scroll has a real end.
+// Values → Design Principles. Laid out like Apple's "Design principles" page:
+// lots of white space, a transparent illustration per principle, a short
+// title, a bold "should" line, then the detail and a smaller Evidence line.
+// Static and finite: no analytics, no data loading, and the scroll has an end.
+
+const MAX_WIDTH = 980; // keeps lines readable on wide web screens
+const COLUMN_GAP = 48;
+const ICON_SIZE = 64;
 
 function openSource(url: string) {
   // Opens the source in an in-app browser sheet, so the reader can close it
@@ -52,146 +57,108 @@ function RichText({ segments, style, linkStyle }: { segments: Segment[]; style: 
   );
 }
 
-function PrincipleCard({ p }: { p: Principle }) {
+function PrincipleBlock({ p, width }: { p: Principle; width: number }) {
   const colors = useTheme();
   const { grayscale } = useAppPrefs();
+  const dark = useColorScheme() === 'dark';
   return (
-    <ShadowSurface
-      backgroundColor={colors.backgroundElement}
-      radius={18}
-      offset={5}
-      borderWidth={3}
-      wrapperStyle={styles.cardWrap}
-      style={styles.card}
-    >
-      <View style={styles.cardTop}>
-        <ThemedText style={[styles.number, { color: colors.accentPink }]} accessibilityLabel={`Principle ${p.number}`}>
-          {p.number}
-        </ThemedText>
-        {/* White badge so the black outlines in the drawings show in dark mode too. */}
-        <View style={[styles.iconBadge, { borderColor: colors.border }]}>
-          <Image
-            source={p.icon}
-            // Same rule as the header icons: grayscale turns drawings into a plain silhouette.
-            style={[styles.icon, grayscale && { tintColor: '#000' }]}
-            resizeMode="contain"
-            accessible
-            accessibilityRole="image"
-            accessibilityLabel={p.iconLabel}
-          />
-        </View>
-      </View>
-      <ThemedText style={styles.principleTitle} accessibilityRole="header">
+    <View style={[styles.block, { width }]}>
+      <Image
+        source={dark ? p.iconDark : p.icon}
+        // Same rule as the header icons: grayscale turns drawings into a plain silhouette.
+        style={[styles.icon, grayscale && { tintColor: colors.text }]}
+        resizeMode="contain"
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={p.iconLabel}
+      />
+      <ThemedText style={styles.blockTitle} accessibilityRole="header">
+        <ThemedText style={[styles.blockTitle, { color: colors.accentPink }]}>{p.number} </ThemedText>
         {p.title}
       </ThemedText>
+      <ThemedText style={styles.principle}>{p.principle}</ThemedText>
       <ThemedText style={styles.body}>{p.body}</ThemedText>
-      <View style={[styles.evidenceBox, { borderTopColor: colors.border }]}>
-        <RichText
-          segments={['Evidence: ', ...p.evidence]}
-          style={[styles.evidence, { color: colors.textSecondary }]}
-          linkStyle={[styles.link, { color: colors.text }]}
-        />
-      </View>
-    </ShadowSurface>
+      <RichText
+        segments={['Evidence: ', ...p.evidence]}
+        style={[styles.evidence, { color: colors.textSecondary }]}
+        linkStyle={[styles.link, { color: colors.text }]}
+      />
+    </View>
   );
 }
 
 export default function ValuesScreen() {
   const colors = useTheme();
   const router = useRouter();
+  const { width: windowWidth } = useWindowDimensions();
 
-  const dyn = useMemo(
-    () =>
-      StyleSheet.create({
-        safeArea: { flex: 1, backgroundColor: colors.background },
-        back: { color: colors.text, fontFamily: 'ui-rounded', fontWeight: '900', fontSize: 28, letterSpacing: -1 },
-        rule: { height: 3, backgroundColor: colors.border, marginVertical: Spacing.four },
-      }),
-    [colors]
-  );
+  // Two columns on tablets and desktop web, one on phones.
+  const contentWidth = Math.min(windowWidth, MAX_WIDTH) - Spacing.four * 2;
+  const twoColumns = contentWidth >= 680;
+  const blockWidth = twoColumns ? (contentWidth - COLUMN_GAP) / 2 : contentWidth;
 
   return (
-    <SafeAreaView style={dyn.safeArea} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]} edges={['top', 'left', 'right']}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <ThemedText
-          style={dyn.back}
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/settings'))}
-          accessibilityRole="button"
-          accessibilityLabel="Back to settings"
-        >
-          ‹ values
-        </ThemedText>
+        <View style={[styles.page, { width: contentWidth }]}>
+          <ThemedText
+            style={[styles.back, { color: colors.textSecondary }]}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/settings'))}
+            accessibilityRole="button"
+            accessibilityLabel="Back to settings"
+          >
+            ‹ Settings
+          </ThemedText>
 
-        <ShadowSurface
-          backgroundColor={colors.accentPink}
-          radius={18}
-          offset={5}
-          borderWidth={3}
-          wrapperStyle={styles.titleWrap}
-          style={styles.titleCard}
-        >
           <ThemedText style={styles.title} accessibilityRole="header">
             {TITLE}
           </ThemedText>
-        </ShadowSurface>
+          <RichText segments={INTRO} style={styles.intro} linkStyle={[styles.link, { color: colors.text }]} />
 
-        <RichText
-          segments={INTRO}
-          style={styles.intro}
-          linkStyle={[styles.link, { color: colors.text }]}
-        />
+          <View style={[styles.grid, { columnGap: COLUMN_GAP }]}>
+            {PRINCIPLES.map((p) => (
+              <PrincipleBlock key={p.number} p={p} width={blockWidth} />
+            ))}
+          </View>
 
-        <View style={dyn.rule} />
+          <View style={[styles.rule, { backgroundColor: colors.border }]} />
 
-        {PRINCIPLES.map((p) => (
-          <PrincipleCard key={p.number} p={p} />
-        ))}
-
-        <View style={dyn.rule} />
-
-        <ShadowSurface
-          backgroundColor={colors.accentCyan}
-          radius={18}
-          offset={5}
-          borderWidth={3}
-          wrapperStyle={styles.cardWrap}
-          style={styles.card}
-        >
-          <ThemedText style={[styles.principleTitle, styles.onAccent]} accessibilityRole="header">
+          <ThemedText style={styles.sectionTitle} accessibilityRole="header">
             {ACTIONS_TITLE}
           </ThemedText>
           {ACTIONS.map((a) => (
-            <ThemedText key={a} style={[styles.action, styles.onAccent]}>
-              ✦ {a}
-            </ThemedText>
+            <View key={a} style={styles.actionRow}>
+              <View style={[styles.dot, { backgroundColor: colors.accentPink }]} />
+              <ThemedText style={styles.action}>{a}</ThemedText>
+            </View>
           ))}
-        </ShadowSurface>
 
-        <ThemedText style={styles.closing}>{CLOSING}</ThemedText>
+          <ThemedText style={styles.closing}>{CLOSING}</ThemedText>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: { padding: Spacing.four, paddingBottom: 130 },
-  titleWrap: { marginTop: Spacing.three, marginBottom: Spacing.four },
-  titleCard: { paddingVertical: Spacing.four, paddingHorizontal: Spacing.three, alignItems: 'center' },
-  // Text on the pink / cyan accents stays black in both light and dark mode.
-  title: { fontFamily: 'ui-rounded', fontWeight: '900', fontSize: 34, lineHeight: 38, letterSpacing: -1, textAlign: 'center', color: '#000' },
-  onAccent: { color: '#000' },
-  intro: { fontSize: 16, fontWeight: '600', lineHeight: 24, textAlign: 'center' },
-  cardWrap: { marginBottom: Spacing.four },
-  card: { padding: Spacing.four },
-  cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.two },
-  number: { fontFamily: 'ui-rounded', fontWeight: '900', fontSize: 56, lineHeight: 60 },
-  iconBadge: { backgroundColor: '#FFFFFF', borderWidth: 2, borderRadius: 18, padding: 2 },
-  icon: { width: 92, height: 92 },
-  principleTitle: { fontFamily: 'ui-rounded', fontWeight: '900', fontSize: 22, lineHeight: 26, letterSpacing: -0.5, marginBottom: Spacing.two },
-  body: { fontSize: 16, fontWeight: '600', lineHeight: 23 },
-  evidenceBox: { marginTop: Spacing.three, paddingTop: Spacing.two, borderTopWidth: 1.5, borderStyle: 'dashed' },
-  evidence: { fontSize: 13, fontWeight: '500', lineHeight: 19 },
-  link: { textDecorationLine: 'underline', fontWeight: '800' },
-  action: { fontSize: 16, fontWeight: '700', lineHeight: 24 },
-  closing: { fontFamily: 'ui-rounded', fontSize: 20, fontWeight: '900', lineHeight: 28, textAlign: 'center', marginTop: Spacing.two },
+  safeArea: { flex: 1 },
+  scroll: { alignItems: 'center', paddingTop: Spacing.three, paddingBottom: 130 },
+  page: {},
+  back: { fontSize: 16, fontWeight: '700', marginBottom: Spacing.four },
+  title: { fontSize: 40, lineHeight: 46, fontWeight: '900', letterSpacing: -1, marginBottom: Spacing.three },
+  intro: { fontSize: 19, lineHeight: 28, fontWeight: '500', marginBottom: 48 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap' },
+  block: { marginBottom: 48 },
+  icon: { width: ICON_SIZE, height: ICON_SIZE, marginBottom: Spacing.three },
+  blockTitle: { fontSize: 28, lineHeight: 34, fontWeight: '900', letterSpacing: -0.5, marginBottom: Spacing.two },
+  principle: { fontSize: 18, lineHeight: 25, fontWeight: '800', marginBottom: Spacing.two },
+  body: { fontSize: 16, lineHeight: 24, fontWeight: '500', marginBottom: Spacing.two },
+  evidence: { fontSize: 13, lineHeight: 19, fontWeight: '500' },
+  link: { textDecorationLine: 'underline', fontWeight: '700' },
+  rule: { height: 1, marginBottom: 40, opacity: 0.4 },
+  sectionTitle: { fontSize: 28, lineHeight: 34, fontWeight: '900', letterSpacing: -0.5, marginBottom: Spacing.three },
+  actionRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, marginBottom: Spacing.two },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  action: { fontSize: 17, lineHeight: 24, fontWeight: '600', flexShrink: 1 },
+  closing: { fontSize: 22, lineHeight: 30, fontWeight: '800', marginTop: 40 },
 });
