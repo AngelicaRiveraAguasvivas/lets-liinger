@@ -252,7 +252,7 @@ export const GOOD_APPS: GoodApp[] = [
     name: 'Wikipedia',
     tagline: 'Built for knowledge, not for your data.',
     text: [
-      'Wikipedia is run by the nonprofit Wikimedia Foundation, which says it “does not rely on advertising, subscription fees, or selling users’ personal data for funding” (',
+      'Wikipedia is run by the nonprofit Wikimedia Foundation, which says it “does not rely on advertising, subscription fees, or selling users’ personal data for funding”. Wikipedia does not use manipulitive methods. (',
       { text: 'Wikimedia Foundation, n.d.', url: SOURCES.wikimedia },
       '). There is no feed pulling you to stay: you read what you came for and leave.',
     ],
@@ -274,7 +274,7 @@ export const GOOD_APPS: GoodApp[] = [
       { text: 'Duolingo, 2022', url: SOURCES.duolingo2022 },
       '). That fits ',
       { text: 'Fogg (2003)', url: SOURCES.fogg2003 },
-      ': persuasive design can help people. But streaks also keep you coming back to the app, so always ask whose goal a feature serves: yours or the company’s.',
+      ': This is an example of foggs ideas. persuasive design can help people. But streaks also keep you coming back to the app, so always ask whose goal a feature serves: yours or the company’s.',
     ],
   },
 ];
@@ -288,8 +288,8 @@ export const ACTIONS: string[] = [
   'Try grayscale mode',
   'Turn off non-essential notifications',
   'Review your app permissions, and tap “Ask App Not to Track”',
-  'Choose apps that respect your time',
+  'Choose apps that aligns with your goals and have good intentions for its user inturn it will respect your time',
 ];
 
 export const CLOSING =
-  'These features are choices, not accidents. Users can push back, and companies can choose to design differently.';
+  'THyperlinking sources';
