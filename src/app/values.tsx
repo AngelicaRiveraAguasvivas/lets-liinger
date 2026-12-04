@@ -14,6 +14,9 @@ import {
   BUILT_FOR,
   BUILT_FOR_TITLE,
   CLOSING,
+  GOOD_APPS,
+  GOOD_APPS_INTRO,
+  GOOD_APPS_TITLE,
   INTRO,
   PRINCIPLES,
   PRINCIPLES_TITLE,
@@ -194,6 +197,20 @@ export default function ValuesScreen() {
                 </View>
               ))}
             </View>
+          </Section>
+
+          {/* Apps doing it right */}
+          <Section title={GOOD_APPS_TITLE} rule={rule}>
+            <ThemedText style={styles.paragraph}>{GOOD_APPS_INTRO}</ThemedText>
+            {GOOD_APPS.map((app) => (
+              <View key={app.name} style={styles.term}>
+                <ThemedText style={[styles.termName, { color: colors.accentPink }]} accessibilityRole="header">
+                  {app.name}
+                </ThemedText>
+                <ThemedText style={styles.principle}>{app.tagline}</ThemedText>
+                <RichText segments={app.text} style={styles.body} linkStyle={link} />
+              </View>
+            ))}
           </Section>
 
           <View style={rule} />

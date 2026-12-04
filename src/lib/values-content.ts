@@ -1,12 +1,4 @@
-// Content for the Values page (src/app/values.tsx).
-//
-// This is Angelica Rivera's WRIT 2 Public Intellectual Project, "Design
-// Principles" (UC Santa Cruz, Fall 2026), based on her MWA research paper
-// "Surveillance Capitalism and Mobile App Features."
-//
-// Every claim, number and source here comes from the MWA or the project
-// brief. Keep them exactly as written. If you change wording, check it
-// against the MWA first.
+
 
 import type { ImageSourcePropType } from 'react-native';
 
@@ -35,6 +27,8 @@ export type Term = { term: string; definition: string };
 
 export type Point = { title: string; text: Segment[] };
 
+export type GoodApp = { name: string; tagline: string; text: Segment[] };
+
 export const SOURCES = {
   schull2005: 'https://doi.org/10.1177/0002716204270435',
   williams2018: 'https://doi.org/10.1017/9781108453004',
@@ -48,6 +42,9 @@ export const SOURCES = {
   faverio2023: 'https://www.pewresearch.org/internet/2023/10/18/how-americans-view-data-privacy/',
   apple: 'https://developer.apple.com/app-store/user-privacy-and-data-use/',
   fogg2003: 'https://doi.org/10.1016/B978-1-55860-643-2.X5000-8',
+  wikimedia: 'https://wikimediafoundation.org/about/',
+  bereal: 'https://bereal.com',
+  duolingo2022: 'https://blog.duolingo.com/how-duolingo-streak-builds-habit/',
 };
 
 // ---- Top of the page -------------------------------------------------------
@@ -60,7 +57,7 @@ export const SUMMARY = 'Everyday app features are built to capture your attentio
 export const INTRO: Segment[] = [
   'Apps may seem free, but they make money from your attention and data, a system Shoshana ',
   { text: 'Zuboff (2019)', url: SOURCES.zuboff2019 },
-  ' calls surveillance capitalism. Design is never neutral: every feature is a choice. Here is how apps take advantage of users, and the principles they should follow instead.',
+  ' calls surveillance capitalism. Design is never neutral and every feature is a choice on the developers end. Here is how apps take advantage of users, and the principles they should follow instead.',
 ];
 
 // ---- Why this matters --------------------------------------------------------
@@ -79,7 +76,7 @@ export const WHY: Segment[][] = [
     ' reported that big social media and streaming companies run a large amount of commercial surveillance on their users, because the tech industry makes money from personal data through targeted ads.',
   ],
   [
-    'And people have noticed. In a survey of 5,101 U.S. adults, 77% had little or no trust that social media leaders would take responsibility for misusing their data (',
+    'And people have noticed this. In a survey of 5,101 U.S. adults, 77% had little or no trust that social media leaders would take responsibility for misusing their data (',
     { text: 'Faverio, 2023', url: SOURCES.faverio2023 },
     '). So it is worth asking: who are these features really built for?',
   ],
@@ -116,10 +113,6 @@ export const BUILT_FOR: Segment[][] = [
   [
     { text: 'Zuboff (2019)', url: SOURCES.zuboff2019 },
     ' argues surveillance capitalism is so new that, like the Taíno who did not recognize the danger of the Spanish conquerors, users struggle to recognize a threat they have never faced before.',
-  ],
-  [
-    { text: 'Williams (2018)', url: SOURCES.williams2018 },
-    ', a former Google strategist, shows how measuring users’ behavior turned design toward “maximizing the amount of time you spend with their product,” creating an attention economy where “the user is the product.”',
   ],
 ];
 
@@ -244,6 +237,44 @@ export const PUSHBACK: Point[] = [
       'Small settings make a real difference. Grayscale alone cut screen time by 22 minutes a day in one study (',
       { text: 'Holte et al., 2023', url: SOURCES.holte2023 },
       ').',
+    ],
+  },
+];
+
+// ---- Apps doing it right (proof that design is a choice) -------------------
+
+export const GOOD_APPS_TITLE = 'Apps doing it right';
+
+export const GOOD_APPS_INTRO = 'Not every app is built to hook you. These apps show that companies can choose to design differently.';
+
+export const GOOD_APPS: GoodApp[] = [
+  {
+    name: 'Wikipedia',
+    tagline: 'Built for knowledge, not for your data.',
+    text: [
+      'Wikipedia is run by the nonprofit Wikimedia Foundation, which says it “does not rely on advertising, subscription fees, or selling users’ personal data for funding” (',
+      { text: 'Wikimedia Foundation, n.d.', url: SOURCES.wikimedia },
+      '). There is no feed pulling you to stay: you read what you came for and leave.',
+    ],
+  },
+  {
+    name: 'BeReal',
+    tagline: 'A feed with an end.',
+    text: [
+      'Every day, BeReal gives everyone a random two-minute window to post (',
+      { text: 'BeReal, n.d.', url: SOURCES.bereal },
+      '). With one post a day, there is no endless feed to get lost in. It now shows ads, so it is not perfect, but its core idea gives you a natural place to stop.',
+    ],
+  },
+  {
+    name: 'Duolingo',
+    tagline: 'Persuasion used for good, mostly.',
+    text: [
+      'Duolingo uses streaks, the same kind of trick other apps use, but to help you build a learning habit. The company says its streak is designed using habit-building research (',
+      { text: 'Duolingo, 2022', url: SOURCES.duolingo2022 },
+      '). That fits ',
+      { text: 'Fogg (2003)', url: SOURCES.fogg2003 },
+      ': persuasive design can help people. But streaks also keep you coming back to the app, so always ask whose goal a feature serves: yours or the company’s.',
     ],
   },
 ];
