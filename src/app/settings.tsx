@@ -443,6 +443,18 @@ export default function SettingsScreen() {
         </>
         )}
 
+        {/* Values */}
+        <ThemedText style={styles.sectionTitle}>{t('values')}</ThemedText>
+        <ShadowSurface backgroundColor={colors.backgroundElement} radius={16} offset={4} borderWidth={2} wrapperStyle={styles.cardShadow} style={styles.card}>
+          <TouchableOpacity style={[dynamicStyles.row, styles.lastRow]} onPress={() => router.push('/values')}>
+            <View style={styles.rowLeft}>
+              <Ionicons name="heart-outline" size={20} color={colors.text} />
+              <ThemedText style={styles.rowLabel}>{t('designPrinciples')}</ThemedText>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+          </TouchableOpacity>
+        </ShadowSurface>
+
         {/* Legal */}
         <ThemedText style={styles.sectionTitle}>{t('legal')}</ThemedText>
         <ShadowSurface backgroundColor={colors.backgroundElement} radius={16} offset={4} borderWidth={2} wrapperStyle={styles.cardShadow} style={styles.card}>
