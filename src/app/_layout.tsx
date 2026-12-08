@@ -91,7 +91,8 @@ function RootNavigator() {
       if (isGuest) {
         // Guests can go anywhere except the sign-in-only gate screens.
         if (seg === 'auth' || seg === 'onboarding' || seg === undefined) router.replace('/(tabs)');
-      } else if (seg !== 'auth' && seg !== 'legal') {
+      } else if (seg !== 'auth' && seg !== 'legal' && seg !== 'values') {
+        // Values is public, so the project link works without an account.
         router.replace('/auth');
       }
     } else if (!onboarded) {

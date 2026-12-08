@@ -14,21 +14,27 @@ import {
   BUILT_FOR,
   BUILT_FOR_TITLE,
   CLOSING,
+  DEBATE,
+  DEBATE_TITLE,
   GOOD_APPS,
   GOOD_APPS_INTRO,
   GOOD_APPS_TITLE,
   INTRO,
   PRINCIPLES,
+  PRINCIPLES_INTRO,
   PRINCIPLES_TITLE,
   PUSHBACK,
   PUSHBACK_INTRO,
   PUSHBACK_TITLE,
+  REFERENCES,
+  SOURCES_TITLE,
   SUMMARY,
   TERMS,
   TERMS_TITLE,
   TITLE,
   WHY,
   WHY_TITLE,
+  WORD_COUNT,
   type Principle,
   type Segment,
 } from '@/lib/values-content';
@@ -101,6 +107,10 @@ function PrincipleBlock({ p, width }: { p: Principle; width: number }) {
         style={[styles.evidence, { color: colors.textSecondary }]}
         linkStyle={[styles.link, { color: colors.text }]}
       />
+      <ThemedText style={styles.tip}>
+        <ThemedText style={[styles.tip, styles.tipLabel, { color: colors.accentPink }]}>Try this: </ThemedText>
+        {p.tip}
+      </ThemedText>
     </View>
   );
 }
@@ -180,11 +190,19 @@ export default function ValuesScreen() {
           <ThemedText style={styles.sectionTitle} accessibilityRole="header">
             {PRINCIPLES_TITLE}
           </ThemedText>
+          <ThemedText style={[styles.paragraph, { marginBottom: 40 }]}>{PRINCIPLES_INTRO}</ThemedText>
           <View style={[styles.grid, { columnGap: COLUMN_GAP }]}>
             {PRINCIPLES.map((p) => (
               <PrincipleBlock key={p.number} p={p} width={blockWidth} />
             ))}
           </View>
+
+          {/* Where scholars disagree */}
+          <Section title={DEBATE_TITLE} rule={rule}>
+            {DEBATE.map((para, i) => (
+              <RichText key={i} segments={para} style={styles.paragraph} linkStyle={link} />
+            ))}
+          </Section>
 
           {/* Pushing back: privacy features, lawsuits, user choices */}
           <Section title={PUSHBACK_TITLE} rule={rule}>
@@ -225,6 +243,23 @@ export default function ValuesScreen() {
           ))}
 
           <ThemedText style={styles.closing}>{CLOSING}</ThemedText>
+
+          {/* Sources, like the further reading list in Humane by Design */}
+          <View style={[rule, { marginTop: 56 }]} />
+          <ThemedText style={styles.sourcesTitle} accessibilityRole="header">
+            {SOURCES_TITLE}
+          </ThemedText>
+          {REFERENCES.map((r) => (
+            <ThemedText
+              key={r.text}
+              style={[styles.reference, { color: colors.textSecondary }]}
+              onPress={r.url ? () => openSource(r.url!) : undefined}
+              accessibilityRole={r.url ? 'link' : undefined}
+            >
+              {r.text}
+            </ThemedText>
+          ))}
+          <ThemedText style={[styles.reference, styles.wordCount, { color: colors.textSecondary }]}>{WORD_COUNT}</ThemedText>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -258,4 +293,9 @@ const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: 4 },
   action: { fontSize: 17, lineHeight: 24, fontWeight: '600', flexShrink: 1 },
   closing: { fontSize: 22, lineHeight: 30, fontWeight: '800', marginTop: 40 },
+  tip: { fontSize: 14, lineHeight: 20, fontWeight: '600', marginTop: Spacing.two },
+  tipLabel: { fontWeight: '900' },
+  sourcesTitle: { fontSize: 20, lineHeight: 26, fontWeight: '900', marginBottom: Spacing.three },
+  reference: { fontSize: 13, lineHeight: 19, fontWeight: '500', marginBottom: Spacing.two },
+  wordCount: { marginTop: Spacing.four, fontWeight: '800' },
 });

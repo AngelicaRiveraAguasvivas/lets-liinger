@@ -15,6 +15,8 @@ export type Principle = {
   // The problem, shown as the paragraph under the principle.
   body: string;
   evidence: Segment[];
+  // A small thing the reader can try, like the tips in Humane by Design.
+  tip: string;
   // Hand-drawn illustration. Leave out to show no picture (draw one later).
   icon?: ImageSourcePropType;
   // Same drawing with its outer black outline turned white, for dark mode.
@@ -58,6 +60,7 @@ export const INTRO: Segment[] = [
   'Apps may seem free, but they make money from your attention and data, a system Shoshana ',
   { text: 'Zuboff (2019)', url: SOURCES.zuboff2019 },
   ' calls surveillance capitalism. Design is never neutral and every feature is a choice on the developers end. Here is how apps take advantage of users, and the principles they should follow instead.',
+  ' This page is for college students who want more time for school, friends, and hobbies, and less time stuck in apps that were built to keep them there.',
 ];
 
 // ---- Why this matters --------------------------------------------------------
@@ -103,6 +106,14 @@ export const TERMS: Term[] = [
     term: 'Variable reward',
     definition: 'Not knowing what you’ll get next, like a slot machine. It keeps you pulling, scrolling, and refreshing.',
   },
+  {
+    term: 'Attention economy',
+    definition: 'A system where apps compete for your time and attention, because your attention is what they sell.',
+  },
+  {
+    term: 'Persuasive technology',
+    definition: 'Technology designed to change what people think and do. It can be used to hook you, or to help you.',
+  },
 ];
 
 // ---- Who the features are built for -----------------------------------------
@@ -114,11 +125,18 @@ export const BUILT_FOR: Segment[][] = [
     { text: 'Zuboff (2019)', url: SOURCES.zuboff2019 },
     ' argues surveillance capitalism is so new that, like the Taíno who did not recognize the danger of the Spanish conquerors, users struggle to recognize a threat they have never faced before.',
   ],
+  [
+    'Scholars mostly agree that app features have an agenda. ',
+    { text: 'Williams (2018)', url: SOURCES.williams2018 },
+    ', a former Google strategist, shows how measuring users’ behavior turned design toward “maximizing the amount of time you spend with their product” (p. 8). That creates an attention economy where “the user is the product” (p. 33). If you are not paying for the app, your time and your data are what is being sold.',
+  ],
 ];
 
 // ---- The principles ----------------------------------------------------------
 
 export const PRINCIPLES_TITLE = 'The principles';
+
+export const PRINCIPLES_INTRO = 'Research already shows that apps capture our attention and that they collect our data. But it rarely shows how everyday features connect the two. Here are six features you use every day, what each one does to you, and the principle apps should follow instead.';
 
 export const PRINCIPLES: Principle[] = [
   {
@@ -136,6 +154,7 @@ export const PRINCIPLES: Principle[] = [
     icon: require('@/assets/images/icons/values-scroll.png'),
     iconDark: require('@/assets/images/icons/values-scroll-dark.png'),
     iconLabel: 'Illustration of a feed running off the bottom of the screen, with a down arrow',
+    tip: 'Decide how long you want to scroll before you open the app, and set an app time limit so the app tells you when to stop.',
   },
   {
     number: 2,
@@ -144,11 +163,12 @@ export const PRINCIPLES: Principle[] = [
     body: 'Red badges and constant alerts pull you back into the app.',
     evidence: [
       { text: 'Williams (2018)', url: SOURCES.williams2018 },
-      ' explains how notifications are designed to grab our attention. A group of attorneys general sued Meta, claiming features like infinite scroll and constant alerts on Instagram and Facebook were designed to hook young users (Michigan Department of Attorney General, 2023).',
+      ' explains how notifications are designed to grab our attention. A group of attorneys general sued Meta, claiming features like infinite scroll and constant alerts on Instagram and Facebook were designed to hook young users, exposing them to a harmful environment (Michigan Department of Attorney General, 2023).',
     ],
     icon: require('@/assets/images/icons/values-bell.png'),
     iconDark: require('@/assets/images/icons/values-bell-dark.png'),
     iconLabel: 'Illustration of a notification bell',
+    tip: 'Go through your notification settings and keep alerts on only for real people, like messages from friends, not for likes or suggestions.',
   },
   {
     number: 3,
@@ -164,6 +184,7 @@ export const PRINCIPLES: Principle[] = [
     icon: require('@/assets/images/icons/values-darkpatterns.png'),
     iconDark: require('@/assets/images/icons/values-darkpatterns-dark.png'),
     iconLabel: 'Illustration of a big Subscribe button with a tiny close button in the corner',
+    tip: 'Slow down on pop-ups. Before you tap the big bright button, look for the smaller option, like “No thanks” or the close button.',
   },
   {
     number: 4,
@@ -176,6 +197,7 @@ export const PRINCIPLES: Principle[] = [
       { text: 'Holte et al., 2023', url: SOURCES.holte2023 },
       ').',
     ],
+    tip: 'Turn on grayscale for a day and notice if your apps feel less tempting to open.',
   },
   {
     number: 5,
@@ -191,6 +213,7 @@ export const PRINCIPLES: Principle[] = [
     icon: require('@/assets/images/icons/values-tracking.png'),
     iconDark: require('@/assets/images/icons/values-tracking-dark.png'),
     iconLabel: 'Illustration of a coin with a dollar sign',
+    tip: 'When an app asks to track you, tap “Ask App Not to Track,” and check which apps can see your location, contacts, and photos.',
   },
   {
     number: 6,
@@ -206,7 +229,25 @@ export const PRINCIPLES: Principle[] = [
     icon: require('@/assets/images/icons/values-engagement.png'),
     iconDark: require('@/assets/images/icons/values-engagement-dark.png'),
     iconLabel: 'Illustration of a thumbs-up like button',
+    tip: 'After you close an app, ask yourself if you feel better or worse than when you opened it. If it is usually worse, that app is built for its goals, not yours.',
   },
+];
+
+// ---- Where scholars disagree -------------------------------------------------
+
+export const DEBATE_TITLE = 'Is all persuasive design bad?';
+
+export const DEBATE: Segment[][] = [
+  [
+    'Not everyone judges these features the same way. ',
+    { text: 'Gray et al. (2018)', url: SOURCES.gray2018 },
+    ' frame dark patterns as deceptive, because designers use their knowledge of human psychology to build features that are not in users’ best interest. ',
+    { text: 'Fogg (2003)', url: SOURCES.fogg2003 },
+    ' adds that persuasive technology can also be used in an ethical way, by helping people build better everyday habits.',
+  ],
+  [
+    'So the problem is not that apps persuade you. The problem is when a company’s goals do not line up with yours.',
+  ],
 ];
 
 // ---- Pushing back (the "to what extent") ------------------------------------
@@ -222,7 +263,7 @@ export const PUSHBACK: Point[] = [
       { text: 'Apple', url: SOURCES.apple },
       ' now requires apps to ask permission before tracking you. But ',
       { text: 'Kollnig et al. (2022)', url: SOURCES.kollnig2022 },
-      ' found the number of tracking libraries in apps stayed about the same. Developers worked their way around the new rules.',
+      ' found the number of tracking libraries in apps stayed about the same. Developers worked their way around the new rules. So privacy features help, but they are not a full fix.',
     ],
   },
   {
@@ -236,7 +277,7 @@ export const PUSHBACK: Point[] = [
     text: [
       'Small settings make a real difference. Grayscale alone cut screen time by 22 minutes a day in one study (',
       { text: 'Holte et al., 2023', url: SOURCES.holte2023 },
-      ').',
+      '). You can also choose apps that respect your time, like the ones below.',
     ],
   },
 ];
@@ -292,4 +333,31 @@ export const ACTIONS: string[] = [
 ];
 
 export const CLOSING =
-  'These features are choices, not accidents. Users can push back, and companies can choose to design differently.';
+  'These features are choices, not accidents. Users can push back, and companies can choose to design differently. Now that you know what to look for, you get to decide which apps get your time.';
+
+// ---- Sources (further reading, like Humane by Design) -------------------------
+
+export const SOURCES_TITLE = 'Sources';
+
+export const REFERENCES: { text: string; url?: string }[] = [
+  { text: 'Apple Inc. (n.d.). User privacy and data use. App Store, Apple Developer.', url: SOURCES.apple },
+  { text: 'BeReal. (n.d.). BeReal.', url: SOURCES.bereal },
+  { text: 'Di Geronimo, L., Braz, L., Fregnan, E., Palomba, F., & Bacchelli, A. (2020). UI dark patterns and where to find them: A study on mobile applications and user perception. CHI 2020.', url: SOURCES.diGeronimo2020 },
+  { text: 'Duolingo. (2022). How Duolingo’s streak builds habit. Duolingo Blog.', url: SOURCES.duolingo2022 },
+  { text: 'Faverio, M. (2023). Key findings about Americans and data privacy. Pew Research Center.', url: SOURCES.faverio2023 },
+  { text: 'Federal Trade Commission. (2019). FTC imposes $5 billion penalty and sweeping new privacy restrictions on Facebook [Press release].', url: 'https://www.ftc.gov/news-events/news/press-releases/2019/07/ftc-imposes-5-billion-penalty-sweeping-new-privacy-restrictions-facebook' },
+  { text: 'Federal Trade Commission. (2024). A look behind the screens: Examining the data practices of social media and video streaming services [Staff report].', url: SOURCES.ftc2024 },
+  { text: 'Ferguson, A. N. (2024). Concurring and dissenting statement regarding the social media and video streaming services report. Federal Trade Commission.', url: 'https://www.ftc.gov/system/files/ftc_gov/pdf/ferguson-statement-social-media-6b.pdf' },
+  { text: 'Fogg, B. J. (2003). Persuasive technology: Using computers to change what we think and do. Morgan Kaufmann.', url: SOURCES.fogg2003 },
+  { text: 'Gray, C. M., Kou, Y., Battles, B., Hoggatt, J., & Toombs, A. L. (2018). The dark (patterns) side of UX design. CHI 2018.', url: SOURCES.gray2018 },
+  { text: 'Holte, A. J., Giesen, D. T., & Ferraro, F. R. (2023). Color me calm: Grayscale phone setting reduces anxiety and problematic smartphone use. Current Psychology, 42(8).', url: SOURCES.holte2023 },
+  { text: 'Kollnig, K., Shuba, A., Van Kleek, M., Binns, R., & Shadbolt, N. (2022). Goodbye tracking? Impact of iOS App Tracking Transparency and privacy labels. FAccT 2022.', url: SOURCES.kollnig2022 },
+  { text: 'Michigan Department of Attorney General. (2023). Bipartisan coalition of attorneys general file lawsuits against Meta for harming youth mental health through its social media platforms.', url: 'https://www.michigan.gov/ag/news/press-releases/2023/10/24/bipartisan-coalition-of-attorneys-general-file-lawsuits-against-meta' },
+  { text: 'Schüll, N. D. (2005). Digital gambling: The coincidence of desire and design. The Annals of the American Academy of Political and Social Science, 597(1).', url: SOURCES.schull2005 },
+  { text: 'Wikimedia Foundation. (n.d.). About.', url: SOURCES.wikimedia },
+  { text: 'Williams, J. (2018). Stand out of our light: Freedom and resistance in the attention economy. Cambridge University Press.', url: SOURCES.williams2018 },
+  { text: 'Zuboff, S. (2019). The age of surveillance capitalism: The fight for a human future at the new frontier of power. PublicAffairs.', url: SOURCES.zuboff2019 },
+];
+
+// Counted from the rendered page, title through the closing line. Update if the text changes.
+export const WORD_COUNT = 'Word count: 1,571 words (not counting the source list)';
